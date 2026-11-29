@@ -23,7 +23,6 @@ public class ProductoAdapter extends RecyclerView.Adapter<ProductoAdapter.Holder
 
     /** Con esta cantidad o menos, el producto se marca como "Por agotarse". */
     private static final int LIMITE_POR_AGOTARSE = 3;
-    private static final int LADO_MINIATURA = 160;
 
     private final List<Publicacion> items = new ArrayList<>();
     private final OnProductoClick listener;
@@ -61,7 +60,9 @@ public class ProductoAdapter extends RecyclerView.Adapter<ProductoAdapter.Holder
         holder.estado.setTextColor(
                 ContextCompat.getColor(holder.itemView.getContext(), colorTexto));
 
-        Miniaturas.mostrar(holder.imagen, p.imagen, LADO_MINIATURA);
+        holder.imagen.setPadding(0, 0, 0, 0);
+        holder.imagen.setScaleType(ImageView.ScaleType.CENTER_CROP);
+        FotoHelper.mostrar(holder.imagen, p.imagen);
 
         View.OnClickListener abrir = v -> listener.alTocar(p);
         holder.itemView.setOnClickListener(abrir);

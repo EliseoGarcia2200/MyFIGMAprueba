@@ -3,6 +3,7 @@ package com.example.myfigmaprueba;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.ImageView;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
@@ -10,6 +11,7 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
 /** Lista de panaderías con excedentes que ve el cliente en la pestaña "Local". */
 public class LocalAdapter extends RecyclerView.Adapter<LocalAdapter.Holder> {
@@ -46,6 +48,19 @@ public class LocalAdapter extends RecyclerView.Adapter<LocalAdapter.Holder> {
         holder.excedentes.setText("• Con excedentes (" + local.productosDisponibles
                 + (local.productosDisponibles == 1 ? " producto)" : " productos)"));
 
+        if (holder.imagen != null) {
+            holder.imagen.setPadding(0, 0, 0, 0);
+            holder.imagen.setScaleType(ImageView.ScaleType.CENTER_CROP);
+            String nom = local.nombre.toLowerCase(Locale.ROOT);
+            String ruta = "drawable://caja_sorpresa";
+            if (nom.contains("esperanza")) {
+                ruta = "drawable://pan_esperanza";
+            } else if (nom.contains("lupita")) {
+                ruta = "drawable://panaderia_lupita";
+            }
+            FotoHelper.mostrar(holder.imagen, ruta);
+        }
+
         View.OnClickListener abrir = v -> listener.alTocar(local);
         holder.itemView.setOnClickListener(abrir);
         holder.verMas.setOnClickListener(abrir);
@@ -57,15 +72,29 @@ public class LocalAdapter extends RecyclerView.Adapter<LocalAdapter.Holder> {
     }
 
     static class Holder extends RecyclerView.ViewHolder {
+        final ImageView imagen;
         final TextView nombre;
         final TextView excedentes;
         final View verMas;
 
         Holder(@NonNull View itemView) {
             super(itemView);
+            imagen = buscarPrimeraImagen(itemView);
             nombre = itemView.findViewById(R.id.tvNombreLocal);
             excedentes = itemView.findViewById(R.id.tvExcedentesLocal);
             verMas = itemView.findViewById(R.id.btnVerMasLocal);
+        }
+
+        private static ImageView buscarPrimeraImagen(View v) {
+            if (v instanceof ImageView) return (ImageView) v;
+            if (v instanceof ViewGroup) {
+                ViewGroup g = (ViewGroup) v;
+                for (int i = 0; i < g.getChildCount(); i++) {
+                    ImageView encontrada = buscarPrimeraImagen(g.getChildAt(i));
+                    if (encontrada != null) return encontrada;
+                }
+            }
+            return null;
         }
     }
 }

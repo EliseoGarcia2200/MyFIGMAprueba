@@ -5,6 +5,7 @@ import android.os.Bundle;
 import android.view.View;
 import android.widget.EditText;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
@@ -46,6 +47,39 @@ public class BuscarProductosActivity extends BaseActivity {
 
         alTocarReemplazar(R.id.tabLocal, BuscarLocalesActivity.class);
         alCambiarTexto(etBuscar, this::cargarLista);
+
+        // Sincronización inicial con la API REST vía Volley -> SQLite
+        sincronizarCatalogoWeb();
+    }
+
+    /** Descarga productos remotos (GET) y los persiste en SQLite para uso offline. */
+    private void sincronizarCatalogoWeb() {
+        long idPanaderiaDestino = panaderiaId;
+        if (idPanaderiaDestino <= 0) {
+            List<Local> locales = db.listarLocales("");
+            if (locales.isEmpty()) return;
+            idPanaderiaDestino = locales.get(0).id;
+        }
+
+        ApiVolleyClient.obtener(this).descargarProductosWeb(idPanaderiaDestino, new ApiVolleyClient.CallbackProductos() {
+            @Override
+            public void onExito(List<Publicacion> productos) {
+                if (isFinishing() || isDestroyed() || db == null) return;
+                int nuevos = db.sincronizarProductosRemotos(productos);
+                cargarLista();
+                if (nuevos > 0) {
+                    Toast.makeText(BuscarProductosActivity.this,
+                            "Sincronizado con la web: +" + nuevos + " productos",
+                            Toast.LENGTH_SHORT).show();
+                }
+            }
+
+            @Override
+            public void onError(String mensaje) {
+                if (isFinishing() || isDestroyed()) return;
+                Toast.makeText(BuscarProductosActivity.this, mensaje, Toast.LENGTH_SHORT).show();
+            }
+        });
     }
 
     /** Al volver del detalle (o de otra pantalla), la lista se refresca con las existencias actuales. */
@@ -72,6 +106,7 @@ public class BuscarProductosActivity extends BaseActivity {
         intent.putExtra(DetalleProductoActivity.EXTRA_ID, producto.id);
         startActivity(intent);
     }
+
     @Override protected void alActualizarTiempo() { cargarLista(); }
     @Override protected void onDestroy() { if (db != null) db.close(); super.onDestroy(); }
 }

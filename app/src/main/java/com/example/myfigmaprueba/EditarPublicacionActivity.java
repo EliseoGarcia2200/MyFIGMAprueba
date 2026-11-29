@@ -33,6 +33,7 @@ public class EditarPublicacionActivity extends BaseActivity {
     private TextView btnEliminar;
     private ImageView imgProducto;
     private TextView tvAnadirImagen;
+    private View btnPublicar;
 
     private long idEditando = -1;
 
@@ -62,6 +63,7 @@ public class EditarPublicacionActivity extends BaseActivity {
         btnEliminar = findViewById(R.id.btnEliminar);
         imgProducto = findViewById(R.id.imgSubirProducto);
         tvAnadirImagen = findViewById(R.id.tvAnadirImagen);
+        btnPublicar = findViewById(R.id.btnPublicar);
 
         idEditando = getIntent().getLongExtra(EXTRA_ID, -1);
         if (idEditando != -1) {
@@ -92,7 +94,7 @@ public class EditarPublicacionActivity extends BaseActivity {
         imgProducto.setOnClickListener(abrirSelector);
         tvAnadirImagen.setOnClickListener(abrirSelector);
 
-        findViewById(R.id.btnPublicar).setOnClickListener(v -> guardar());
+        btnPublicar.setOnClickListener(v -> guardar());
     }
 
     @Override
@@ -192,15 +194,14 @@ public class EditarPublicacionActivity extends BaseActivity {
         boolean cajaSorpresa = cbCajaSorpresa.isChecked();
         String imagenFinal = imagenNueva != null ? imagenNueva : imagenGuardada;
 
+        Publicacion pub = new Publicacion(
+                idEditando, panaderiaId, nombre, precio, detalles, cantidad, cajaSorpresa, imagenFinal);
+
         boolean guardada;
         if (idEditando == -1) {
-            guardada = db.insertarPublicacion(new Publicacion(
-                    -1, panaderiaId, nombre, precio, detalles, cantidad, cajaSorpresa,
-                    imagenFinal)) != -1;
+            guardada = db.insertarPublicacion(pub) != -1;
         } else {
-            guardada = db.actualizarPublicacion(new Publicacion(
-                    idEditando, panaderiaId, nombre, precio, detalles, cantidad, cajaSorpresa,
-                    imagenFinal));
+            guardada = db.actualizarPublicacion(pub);
         }
 
         if (!guardada) {
@@ -213,8 +214,32 @@ public class EditarPublicacionActivity extends BaseActivity {
         if (imagenNueva != null && imagenGuardada != null && !db.imagenEnPedidos(imagenGuardada)) {
             ImagenUtil.borrar(imagenGuardada);
         }
-        Toast.makeText(this, "Publicación guardada", Toast.LENGTH_SHORT).show();
-        finish();
+
+        // Estado de carga y sincronización POST vía Volley
+        btnPublicar.setEnabled(false);
+        if (btnPublicar instanceof TextView) {
+            ((TextView) btnPublicar).setText("Sincronizando...");
+        }
+
+        ApiVolleyClient.obtener(this).enviarPublicacionWeb(pub, new ApiVolleyClient.CallbackSync() {
+            @Override
+            public void onExito(int idRemoto) {
+                if (isFinishing() || isDestroyed()) return;
+                Toast.makeText(EditarPublicacionActivity.this,
+                        "Guardado en SQLite y sincronizado en web (ID #" + idRemoto + ")",
+                        Toast.LENGTH_LONG).show();
+                finish();
+            }
+
+            @Override
+            public void onError(String mensaje) {
+                if (isFinishing() || isDestroyed()) return;
+                Toast.makeText(EditarPublicacionActivity.this,
+                        "Guardado en SQLite. " + mensaje,
+                        Toast.LENGTH_LONG).show();
+                finish();
+            }
+        });
     }
 
     private void confirmarEliminar() {

@@ -1,17 +1,18 @@
 package com.example.myfigmaprueba;
 
-import android.graphics.Bitmap;
-import android.os.Bundle;
-import android.view.View;
-import android.widget.ImageView;
-import android.widget.TextView;
-import android.widget.Toast;
 import android.content.Intent;
+import android.os.Bundle;
 import android.text.InputType;
+import android.view.View;
 import android.widget.Button;
 import android.widget.EditText;
+import android.widget.ImageView;
 import android.widget.LinearLayout;
+import android.widget.TextView;
+import android.widget.Toast;
+
 import androidx.appcompat.app.AlertDialog;
+
 import java.util.UUID;
 
 public class DetalleProductoActivity extends BaseActivity {
@@ -53,12 +54,11 @@ public class DetalleProductoActivity extends BaseActivity {
                 producto.panaderiaNombre + "\nDisponibles: " + producto.cantidad
                         + (producto.cajaSorpresa ? "\nIncluye caja sorpresa." : ""));
 
-        Bitmap foto = ImagenUtil.cargar(producto.imagen, 600);
-        if (foto != null) {
-            ImageView imagen = findViewById(R.id.imgProducto);
+        ImageView imagen = findViewById(R.id.imgProducto);
+        if (imagen != null) {
             imagen.setPadding(0, 0, 0, 0);
             imagen.setScaleType(ImageView.ScaleType.CENTER_CROP);
-            imagen.setImageBitmap(foto);
+            FotoHelper.mostrar(imagen, producto.imagen);
         }
 
         Button comprar = findViewById(R.id.btnComprar);

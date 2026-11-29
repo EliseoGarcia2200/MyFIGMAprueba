@@ -8,6 +8,8 @@ import android.view.ViewGroup;
 import android.widget.ImageView;
 import android.widget.TextView;
 
+import java.util.Locale;
+
 public class DetalleCompraActivity extends BaseActivity {
 
     private long pedidoId = -1;
@@ -37,11 +39,32 @@ public class DetalleCompraActivity extends BaseActivity {
                 return;
             }
 
+            ImageView imgProd = findViewById(R.id.imgProdCompra);
             TextView tvNombre = findViewById(R.id.tvNombreProdCompra);
             TextView tvPrecio = findViewById(R.id.tvPrecioProdCompra);
+            TextView tvDetallesProd = findViewById(R.id.tvDetallesProdCompra);
+            TextView tvDetallesProv = findViewById(R.id.tvDetallesProvCompra);
 
             if (tvNombre != null) tvNombre.setText(p.producto);
             if (tvPrecio != null) tvPrecio.setText(Dinero.formato(p.totalCentavos()));
+            if (tvDetallesProd != null && p.detalles != null && !p.detalles.isEmpty()) {
+                tvDetallesProd.setText(p.detalles);
+            }
+            if (tvDetallesProv != null) {
+                tvDetallesProv.setText(p.panaderia + " • " + p.direccion + "\nHorario de entrega: " + p.horario);
+            }
+
+            if (imgProd != null) {
+                String ruta = p.imagen;
+                if (ruta == null || ruta.trim().isEmpty()) {
+                    String nom = p.producto.toLowerCase(Locale.ROOT);
+                    if (nom.contains("concha")) ruta = "drawable://pan_concha";
+                    else if (nom.contains("oreja")) ruta = "drawable://pan_oreja";
+                    else if (nom.contains("bolillo")) ruta = "drawable://pan_bolillo";
+                    else ruta = "drawable://caja_sorpresa";
+                }
+                FotoHelper.mostrar(imgProd, ruta);
+            }
 
             View btnFactura = findViewById(R.id.btnVerFactura);
             if (btnFactura != null) {

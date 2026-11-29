@@ -70,7 +70,9 @@ dependencies {
     androidTestImplementation(libs.espresso.core)
     androidTestImplementation(libs.ext.junit)
     implementation("com.google.android.gms:play-services-maps:19.0.0")
+    implementation("com.github.bumptech.glide:glide:4.16.0")
     implementation("com.google.zxing:core:3.5.3")
+    implementation("com.android.volley:volley:1.2.1")
 
 }
 

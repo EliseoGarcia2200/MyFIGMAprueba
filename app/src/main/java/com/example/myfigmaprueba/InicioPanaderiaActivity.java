@@ -1,7 +1,6 @@
 package com.example.myfigmaprueba;
 
 import android.content.Intent;
-import android.graphics.Bitmap;
 import android.graphics.Typeface;
 import android.os.Bundle;
 import android.view.View;
@@ -52,10 +51,10 @@ public class InicioPanaderiaActivity extends BaseActivity {
         if (lista == null || lista.isEmpty()) {
             db.insertarPublicacion(new Publicacion(
                     0, sesion.getId(), "Caja Sorpresa Dulce", 45.0,
-                    "Surtido de 5 piezas de pan dulce del día.", 5, true, null));
+                    "Surtido de 5 piezas de pan dulce del día.", 5, true, "drawable://caja_sorpresa"));
             db.insertarPublicacion(new Publicacion(
                     0, sesion.getId(), "Pan de Oreja (3 pzs)", 25.0,
-                    "Horneado hoy por la mañana, crujiente.", 8, false, null));
+                    "Horneado hoy por la mañana, crujiente.", 8, false, "drawable://pan_oreja"));
             lista = db.listarPublicaciones(sesion.getId(), "");
         }
 
@@ -91,17 +90,7 @@ public class InicioPanaderiaActivity extends BaseActivity {
         img.setLayoutParams(new LinearLayout.LayoutParams(dp110, dp110));
         img.setBackgroundColor(getResources().getColor(R.color.gris_placeholder));
         img.setScaleType(ImageView.ScaleType.CENTER_CROP);
-
-        if (pub.imagen != null && !pub.imagen.isEmpty()) {
-            Bitmap bmp = ImagenUtil.cargar(pub.imagen, 160);
-            if (bmp != null) {
-                img.setImageBitmap(bmp);
-            } else {
-                img.setImageResource(android.R.drawable.ic_menu_gallery);
-            }
-        } else {
-            img.setImageResource(android.R.drawable.ic_menu_gallery);
-        }
+        FotoHelper.mostrar(img, pub.imagen);
 
         TextView tvNombre = new TextView(this);
         LinearLayout.LayoutParams txtParams = new LinearLayout.LayoutParams(
@@ -163,7 +152,7 @@ public class InicioPanaderiaActivity extends BaseActivity {
             img.setLayoutParams(new LinearLayout.LayoutParams(dp110, dp110));
             img.setBackgroundColor(getResources().getColor(R.color.gris_placeholder));
             img.setScaleType(ImageView.ScaleType.CENTER_CROP);
-            img.setImageResource(android.R.drawable.ic_menu_gallery);
+            FotoHelper.mostrar(img, pedido.imagen);
 
             TextView tvTitulo = new TextView(this);
             LinearLayout.LayoutParams txtParams = new LinearLayout.LayoutParams(

@@ -25,7 +25,7 @@ import javax.crypto.spec.PBEKeySpec;
 public class DBHelper extends SQLiteOpenHelper {
 
     private static final String DB_NOMBRE = "cero_desperdicio.db";
-    private static final int DB_VERSION = 6;
+    private static final int DB_VERSION = 7;
     private static final int ITERACIONES = 10000;
 
     public DBHelper(Context context) {
@@ -90,6 +90,12 @@ public class DBHelper extends SQLiteOpenHelper {
         }
         if (versionVieja < 6) {
             insertarDatosDemo(db);
+        }
+        if (versionVieja < 7) {
+            db.execSQL("UPDATE publicaciones SET imagen = 'drawable://caja_sorpresa' WHERE nombre LIKE '%Caja Sorpresa%'");
+            db.execSQL("UPDATE publicaciones SET imagen = 'drawable://pan_oreja' WHERE nombre LIKE '%Oreja%'");
+            db.execSQL("UPDATE publicaciones SET imagen = 'drawable://pan_concha' WHERE nombre LIKE '%Conchas%'");
+            db.execSQL("UPDATE publicaciones SET imagen = 'drawable://pan_bolillo' WHERE nombre LIKE '%Bolillos%'");
         }
     }
 
@@ -532,16 +538,16 @@ public class DBHelper extends SQLiteOpenHelper {
                 "17:30 - 20:30", "222 987 6543", "Pan dulce artesanal y bolillos.",
                 19.0040, -98.1980, ahora);
 
-        // 2. Publicaciones demo
+        // 2. Publicaciones demo con sus imágenes de res/drawable
         long pubCaja = insertarPubDemo(db, idLupita, "Caja Sorpresa Dulce", 45.0,
-                "Surtido de 5 piezas de pan dulce del día.", 5, 1, ahora);
+                "Surtido de 5 piezas de pan dulce del día.", 5, 1, "drawable://caja_sorpresa", ahora);
         insertarPubDemo(db, idLupita, "Pan de Oreja (3 pzs)", 25.0,
-                "Horneado hoy por la mañana, crujiente.", 8, 0, ahora);
+                "Horneado hoy por la mañana, crujiente.", 8, 0, "drawable://pan_oreja", ahora);
 
         long pubConchas = insertarPubDemo(db, idEsperanza, "Conchas de Vainilla (4 pzs)", 30.0,
-                "Excedente del turno vespertino.", 6, 0, ahora);
+                "Excedente del turno vespertino.", 6, 0, "drawable://pan_concha", ahora);
         insertarPubDemo(db, idEsperanza, "Bolillos Artesanales (6 pzs)", 18.0,
-                "Ideales para tortas o molletes.", 10, 0, ahora);
+                "Ideales para tortas o molletes.", 10, 0, "drawable://pan_bolillo", ahora);
 
         // 3. Pedidos activos demo (listos para mostrar factura y QR)
         insertarPedidoDemo(db, idCliente, idLupita, pubCaja,
@@ -584,7 +590,7 @@ public class DBHelper extends SQLiteOpenHelper {
     }
 
     private long insertarPubDemo(SQLiteDatabase db, long panaderiaId, String nombre, double precio,
-                                 String detalles, int cantidad, int cajaSorpresa, long ahora) {
+                                 String detalles, int cantidad, int cajaSorpresa, String imagen, long ahora) {
         ContentValues v = new ContentValues();
         v.put("panaderia_id", panaderiaId);
         v.put("nombre", nombre);
@@ -592,7 +598,7 @@ public class DBHelper extends SQLiteOpenHelper {
         v.put("detalles", detalles);
         v.put("cantidad", cantidad);
         v.put("caja_sorpresa", cajaSorpresa);
-        v.put("imagen", (String) null);
+        v.put("imagen", imagen);
         v.put("eliminado", 0);
         v.put("creado", ahora);
         return db.insert("publicaciones", null, v);
@@ -627,6 +633,36 @@ public class DBHelper extends SQLiteOpenHelper {
         v.put("vence", vence);
         v.put("actualizado", ahora);
         db.insertWithOnConflict("pedidos", null, v, SQLiteDatabase.CONFLICT_IGNORE);
+    }
+
+    // --------------------------------------------------- sincronización Volley
+
+    /** Guarda en SQLite los productos descargados por Volley evitando duplicados por nombre. */
+    public int sincronizarProductosRemotos(List<Publicacion> remotos) {
+        if (remotos == null || remotos.isEmpty()) return 0;
+        SQLiteDatabase db = getWritableDatabase();
+        int nuevos = 0;
+        db.beginTransaction();
+        try {
+            long ahora = System.currentTimeMillis();
+            for (Publicacion p : remotos) {
+                try (Cursor c = db.query("publicaciones", new String[]{"id"},
+                        "panaderia_id = ? AND nombre = ? AND eliminado = 0",
+                        new String[]{String.valueOf(p.panaderiaId), p.nombre}, null, null, null, "1")) {
+                    if (c.moveToFirst()) continue;
+                }
+                ContentValues v = valoresDe(p);
+                v.put("eliminado", 0);
+                v.put("creado", ahora);
+                if (db.insert("publicaciones", null, v) != -1) {
+                    nuevos++;
+                }
+            }
+            db.setTransactionSuccessful();
+        } finally {
+            db.endTransaction();
+        }
+        return nuevos;
     }
 
     // ------------------------------------------------------------- contraseñas
