@@ -106,8 +106,7 @@ public class DetalleCompraActivity extends BaseActivity {
         if (tvBadge != null) tvBadge.setText(p.estadoTexto());
         if (tvTotal != null) tvTotal.setText(Dinero.formato(p.totalCentavos()));
         if (tvLimite != null) tvLimite.setText(Pedido.fecha(p.vence));
-        if (tvFechaCompra != null) tvFechaCompra.setText(Pedido.fecha(p.vence));
-        if (tvEstadoActual != null) tvEstadoActual.setText(p.estadoTexto());
+        if (tvFechaCompra != null) tvFechaCompra.setText(Pedido.fecha(p.creado));        if (tvEstadoActual != null) tvEstadoActual.setText(p.estadoTexto());
 
         if (u != null) {
             if (tvNombreUsuario != null) tvNombreUsuario.setText(u.nombre);

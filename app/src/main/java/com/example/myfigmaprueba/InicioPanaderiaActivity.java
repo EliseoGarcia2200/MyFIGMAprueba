@@ -152,7 +152,16 @@ public class InicioPanaderiaActivity extends BaseActivity {
             img.setLayoutParams(new LinearLayout.LayoutParams(dp110, dp110));
             img.setBackgroundColor(getResources().getColor(R.color.gris_placeholder));
             img.setScaleType(ImageView.ScaleType.CENTER_CROP);
-            FotoHelper.mostrar(img, pedido.imagen);
+
+            String ruta = pedido.imagen;
+            if (ruta == null || ruta.trim().isEmpty()) {
+                String nom = pedido.producto.toLowerCase(Locale.ROOT);
+                if (nom.contains("concha")) ruta = "drawable://pan_concha";
+                else if (nom.contains("oreja")) ruta = "drawable://pan_oreja";
+                else if (nom.contains("bolillo")) ruta = "drawable://pan_bolillo";
+                else ruta = "drawable://caja_sorpresa";
+            }
+            FotoHelper.mostrar(img, ruta);
 
             TextView tvTitulo = new TextView(this);
             LinearLayout.LayoutParams txtParams = new LinearLayout.LayoutParams(
