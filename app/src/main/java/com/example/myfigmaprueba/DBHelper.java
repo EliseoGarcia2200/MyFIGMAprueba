@@ -25,7 +25,7 @@ import javax.crypto.spec.PBEKeySpec;
 public class DBHelper extends SQLiteOpenHelper {
 
     private static final String DB_NOMBRE = "cero_desperdicio.db";
-    private static final int DB_VERSION = 7;
+    private static final int DB_VERSION = 8;
     private static final int ITERACIONES = 10000;
 
     public DBHelper(Context context) {
@@ -96,6 +96,10 @@ public class DBHelper extends SQLiteOpenHelper {
             db.execSQL("UPDATE publicaciones SET imagen = 'drawable://pan_oreja' WHERE nombre LIKE '%Oreja%'");
             db.execSQL("UPDATE publicaciones SET imagen = 'drawable://pan_concha' WHERE nombre LIKE '%Conchas%'");
             db.execSQL("UPDATE publicaciones SET imagen = 'drawable://pan_bolillo' WHERE nombre LIKE '%Bolillos%'");
+        }
+        if (versionVieja < 8) {
+            db.execSQL("DELETE FROM publicaciones WHERE imagen LIKE '%dummyjson%' "
+                    + "OR nombre IN ('Apple', 'Beef Steak', 'Cat Food', 'Chicken Meat', 'Cooking Oil')");
         }
     }
 

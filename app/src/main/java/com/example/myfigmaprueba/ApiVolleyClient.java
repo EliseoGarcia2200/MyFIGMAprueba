@@ -20,11 +20,11 @@ import java.util.List;
 
 /**
  * Cliente HTTP con Volley (patrón Singleton).
- * Realiza peticiones GET y POST hacia la API REST y maneja errores de red/JSON.
+ * Realiza peticiones GET (catálogo de repostería/panadería) y POST hacia API REST.
  */
 public class ApiVolleyClient {
 
-    private static final String URL_GET_PRODUCTOS = "https://dummyjson.com/products/category/groceries?limit=5";
+    private static final String URL_GET_PRODUCTOS = "https://www.themealdb.com/api/json/v1/1/filter.php?c=Dessert";
     private static final String URL_POST_PRODUCTO = "https://dummyjson.com/products/add";
 
     private static ApiVolleyClient instancia;
@@ -51,7 +51,7 @@ public class ApiVolleyClient {
         return instancia;
     }
 
-    /** Petición GET: descarga productos remotos en JSON (incluyendo su imagen) y los convierte a Publicacion. */
+    /** Petición GET: descarga productos de repostería/panadería en JSON con sus fotos reales. */
     public void descargarProductosWeb(long panaderiaId, CallbackProductos callback) {
         JsonObjectRequest req = new JsonObjectRequest(
                 Request.Method.GET,
@@ -59,19 +59,20 @@ public class ApiVolleyClient {
                 null,
                 response -> {
                     try {
-                        JSONArray array = response.optJSONArray("products");
+                        JSONArray array = response.optJSONArray("meals");
                         if (array == null || array.length() == 0) {
                             callback.onError("El servidor devolvió un catálogo vacío.");
                             return;
                         }
                         List<Publicacion> lista = new ArrayList<>();
-                        for (int i = 0; i < array.length(); i++) {
+                        int limite = Math.min(array.length(), 4);
+                        for (int i = 0; i < limite; i++) {
                             JSONObject obj = array.getJSONObject(i);
-                            String nombre = obj.optString("title", "Producto Web");
-                            double precio = obj.optDouble("price", 20.0);
-                            String detalles = obj.optString("description", "Sincronizado desde API REST");
-                            int stock = Math.max(1, obj.optInt("stock", 5));
-                            String urlImagen = obj.optString("thumbnail", null);
+                            String nombre = obj.optString("strMeal", "Pan Artesanal");
+                            String urlImagen = obj.optString("strMealThumb", null);
+                            double precio = 28.0 + (i * 7.0);
+                            String detalles = "Repostería y panadería del día sincronizada desde catálogo web.";
+                            int stock = 4 + i;
                             lista.add(new Publicacion(0, panaderiaId, nombre, precio, detalles, stock, false, urlImagen));
                         }
                         callback.onExito(lista);
